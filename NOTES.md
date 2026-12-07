@@ -47,3 +47,5 @@
 - Run 2: exit code 0; stdout byte-identical to `entry.txt` (`cmp` passed).
 - SHA-256: `entry.txt` = `out1.txt` = `out2.txt` = `a7ff861b5c29ce95ea647ec3e79d048991de282ea771ebe35f591d0704e7fb63`.
 - Result: reproduces — PASS.
+
+Gate fix (2026-12-07, parent session): main.ts now also writes entry.txt to $MAKEFUN_OUTPUT_DIR/entry.txt (fallback /output). Reason: the pool's sealed gate reads /output/entry.txt (1-140 chars); a stdout-only program is never judged (Valid 0). Verified server-style x2: exit 0, stdout byte-identical, output file byte-identical.

@@ -1,8 +1,11 @@
-// main.ts — prints the single-line 2027 chaos forecast in entry.txt.
+// main.ts — writes the single-line 2027 chaos forecast in entry.txt to the
+// grader's output file and prints it to stdout, byte for byte.
 // Contract: read entry.txt (sitting next to this file) as raw bytes and
-// write those exact bytes to stdout. No network, no dependencies,
-// Node standard library only. Exits 1 if entry.txt is missing or empty.
-import { readFileSync } from "node:fs";
+// write those exact bytes to $MAKEFUN_OUTPUT_DIR/entry.txt (fallback
+// /output/entry.txt) and to stdout. No network, no dependencies,
+// Node standard library only. Exits 1 if entry.txt is missing or empty,
+// or if the output file cannot be written.
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -19,6 +22,20 @@ try {
 
 if (data.length === 0) {
   console.error("error: entry.txt is empty");
+  process.exit(1);
+}
+
+// GATE (pool rules, sealed scorer): the program must write the entry to
+// $MAKEFUN_OUTPUT_DIR/entry.txt. A program that only prints to stdout is
+// never judged: the gate gives Valid 0, the entry ranks below every judged
+// entry and takes no prize. So write the exact bytes to the output file
+// as well as to stdout.
+const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+try {
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(join(outDir, "entry.txt"), data);
+} catch (err) {
+  console.error(`error: cannot write entry to ${outDir}: ${(err as Error).message}`);
   process.exit(1);
 }
 
